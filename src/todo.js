@@ -2,6 +2,7 @@ import { format } from "date-fns";
 
 class Todo {
     constructor(title, description, dueDate, project) {
+        this.todoId = crypto.randomUUID();
         this.title = title;
         this.description = description;
         this.project = project ?? "Sample Project";
@@ -9,6 +10,14 @@ class Todo {
         this.createdDate = new Date(Date.now());
         this.priority = 1;
         this.checklist = false;
+    }
+
+    toggleDone() {
+        this.checklist = this.checklist ? false : true;
+    }
+
+    setDudeDate(date) {
+        this.dueDate = date;
     }
 }
 
