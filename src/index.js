@@ -3,18 +3,73 @@ import { format } from "date-fns";
 import { Project } from "./project.js";
 import "./index.css";
 
-let Projects = [new Project()];
+class TodoApp {
+  projects = [new Project()];
+  container = document.getElementById("projects");
 
-let projectDiv = document.getElementById("projects");
-let projectTitle = document.getElementById("projectTitle");
-projectTitle.textContent = Projects[0].name;
-let todoCount = document.getElementById("todoCount");
-todoCount.textContent = Projects[0].count;
+  createProject() {
+    // TODO: To be implemented
+  }
 
-let todoDiv = document.createElement("div");
-todoDiv.setAttribute("id", "todos");
-todoDiv.appendChild(createTodoCard(Projects[0].todos[0]));
-projectDiv.appendChild(todoDiv);
+  deleteProject() {
+    // TODO: To be implemented
+  }
+
+  addTodo() {
+    // TODO: To be implemented
+  }
+
+  deleteTodo() {
+    // TODO: To be implemented
+  }
+
+  checkTodo() {
+    // TODO: To be implemented
+  }
+
+  render() {
+    this.projects.forEach((ele) => {
+      this.container.appendChild(createProjectUI(ele));
+    });
+  }
+}
+
+
+/**
+ * 
+ * @param {Object} project - project object
+ * @returns {HTMLDivElement} - Project UI div
+ */
+function createProjectUI(project) {
+  let projectCard = document.createElement("div");
+  projectCard.className = "project";
+  projectCard.dataset.id = project.projectId;
+
+  projectCard.innerHTML = `
+    <div>
+      <div class="projectTitle">
+        <h2 id="projectTitle"></h2>
+        <p id="todoCount"></p>
+        <button id="addTodo">+New</button>
+      </div>
+      <div class="todos">
+      </div>
+    </div>
+  `;
+
+  projectCard.querySelector("#projectTitle").textContent = project.name;
+  projectCard.querySelector("#todoCount").textContent = `Todo count: ${project.todoCount}`;
+  project.todos.forEach(element => {
+    projectCard.querySelector(".todos").appendChild(createTodoCard(element));
+  });
+
+  projectCard.querySelector("#addTodo").addEventListener("click", (event) => {
+    // TODO Should be implemented after
+    console.log(`${event.target} button is pressed`);
+  });
+
+  return projectCard;
+}
 
 
 /**
@@ -48,5 +103,15 @@ function createTodoCard(todo) {
   card.querySelector(".todo-due-date").textContent = format(todo.dueDate, "dd-MM-yyyy");
   card.querySelector(".done-btn").textContent = todo.checkList ? "Undo" : "Done";
 
+  card.querySelector(".done-btn").addEventListener("click", (event) => {
+    // TODO: To be implemented
+  });
+
+  card.querySelector(".delete-btn").addEventListener("click", (event) => {
+    // TODO: To be implemented
+  });
+
   return card;
 }
+
+new TodoApp().render();
