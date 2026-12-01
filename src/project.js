@@ -10,7 +10,7 @@ class Project {
     }
 
     addTodo(todo) {
-        this.todos.append(todo);
+        this.todos.push(todo);
         this.todoCount++;
     }
 

@@ -1,11 +1,14 @@
 import { format } from "date-fns";
 
 import { Project } from "./project.js";
+import { Todo } from "./todo.js";
 import "./index.css";
 
 class TodoApp {
-  projects = [new Project()];
-  container = document.getElementById("projects");
+  constructor() {
+    this.projects = [new Project()];
+    this.container = document.getElementById("projects");
+  }
 
   createProject() {
     // TODO: To be implemented
@@ -15,8 +18,9 @@ class TodoApp {
     // TODO: To be implemented
   }
 
-  addTodo() {
-    // TODO: To be implemented
+  addTodo(title, description, dueDate, priority, projectId) {
+    let project = this.projects.find((ele) => {return ele.projectId === projectId});
+    project.addTodo(new Todo(title, description, dueDate, priority, projectId));  
   }
 
   deleteTodo() {
@@ -29,6 +33,7 @@ class TodoApp {
 
   render() {
     this.projects.forEach((ele) => {
+      this.container.innerHTML = "";
       this.container.appendChild(createProjectUI(ele));
     });
   }
@@ -63,9 +68,26 @@ function createProjectUI(project) {
     projectCard.querySelector(".todos").appendChild(createTodoCard(element));
   });
 
-  projectCard.querySelector("#addTodo").addEventListener("click", (event) => {
-    // TODO Should be implemented after
-    console.log(`${event.target} button is pressed`);
+  projectCard.querySelector("#addTodo").addEventListener("click", (e) => {
+    let todoDialog = document.querySelector(".todo-dialog");
+    let todoForm = document.querySelector("#todo-form");
+    todoDialog.showModal();
+    let projectId = e.target.parentElement.parentElement.parentElement.dataset.id;
+    console.log(projectId);
+
+    document.getElementById("add-todo").addEventListener("click", (event) => {
+      event.preventDefault();
+
+      const title = document.getElementById("title").value;
+      const description = document.getElementById("description").value;
+      const dueDate = document.getElementById("due-date").value;
+      const priority = document.getElementById("priority").value;
+
+      app.addTodo(title, description, dueDate, priority, projectId);
+      todoDialog.close();
+      todoForm.reset();
+      app.render();
+    });
   });
 
   return projectCard;
@@ -114,4 +136,5 @@ function createTodoCard(todo) {
   return card;
 }
 
-new TodoApp().render();
+const app = new TodoApp();
+app.render();

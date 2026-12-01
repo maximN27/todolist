@@ -14,7 +14,7 @@ h1 {
 
 .todoCard {
     display: flex;
-    justify-content: space-evenly;
+    justify-content: space-between;
 }
 
 .buttons {
