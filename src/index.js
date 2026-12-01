@@ -8,14 +8,32 @@ class TodoApp {
   constructor() {
     this.projects = [new Project()];
     this.container = document.getElementById("projects");
+    this.todoDialog = document.querySelector(".todo-dialog");
+    this.projectDialog = document.querySelector(".project-dialog");
+    this.todoForm = document.querySelector("#todo-form");
+    this.activeProjectId = null;
+
+    document.getElementById("add-todo").addEventListener("click", (event) => {
+      event.preventDefault();
+
+      const title = document.getElementById("title").value;
+      const description = document.getElementById("description").value;
+      const dueDate = document.getElementById("due-date").value;
+      const priority = document.getElementById("priority").value;
+
+      app.addTodo(title, description, dueDate, priority, this.activeProjectId);
+      this.todoDialog.close();
+      this.todoForm.reset();
+      app.render();
+    });
   }
 
-  createProject() {
-    // TODO: To be implemented
+  createProject(project) {
+    // TODO: add the project to projects
   }
 
-  deleteProject() {
-    // TODO: To be implemented
+  deleteProject(projectId) {
+    // TODO: find the project and delete it
   }
 
   addTodo(title, description, dueDate, priority, projectId) {
@@ -23,17 +41,19 @@ class TodoApp {
     project.addTodo(new Todo(title, description, dueDate, priority, projectId));  
   }
 
-  deleteTodo() {
-    // TODO: To be implemented
+  deleteTodo(projectId, todoId) {
+    let project = this.projects.find((ele) => {return ele.projectId === projectId});
+    project.removeTodo(todoId);
   }
 
-  checkTodo() {
-    // TODO: To be implemented
+  toggleTodo(projectId, todoId) {
+    console.log(projectId);
+    console.log(todoId);
   }
 
   render() {
+    this.container.innerHTML = "";
     this.projects.forEach((ele) => {
-      this.container.innerHTML = "";
       this.container.appendChild(createProjectUI(ele));
     });
   }
@@ -69,25 +89,8 @@ function createProjectUI(project) {
   });
 
   projectCard.querySelector("#addTodo").addEventListener("click", (e) => {
-    let todoDialog = document.querySelector(".todo-dialog");
-    let todoForm = document.querySelector("#todo-form");
-    todoDialog.showModal();
-    let projectId = e.target.parentElement.parentElement.parentElement.dataset.id;
-    console.log(projectId);
-
-    document.getElementById("add-todo").addEventListener("click", (event) => {
-      event.preventDefault();
-
-      const title = document.getElementById("title").value;
-      const description = document.getElementById("description").value;
-      const dueDate = document.getElementById("due-date").value;
-      const priority = document.getElementById("priority").value;
-
-      app.addTodo(title, description, dueDate, priority, projectId);
-      todoDialog.close();
-      todoForm.reset();
-      app.render();
-    });
+    app.todoDialog.showModal();
+    app.activeProjectId = project.projectId;
   });
 
   return projectCard;
@@ -126,11 +129,13 @@ function createTodoCard(todo) {
   card.querySelector(".done-btn").textContent = todo.checkList ? "Undo" : "Done";
 
   card.querySelector(".done-btn").addEventListener("click", (event) => {
-    // TODO: To be implemented
+    app.toggleTodo(todo.projectId, todo.todoId);
+    app.render();
   });
 
   card.querySelector(".delete-btn").addEventListener("click", (event) => {
-    // TODO: To be implemented
+    app.deleteTodo(todo.projectId, todo.todoId);
+    app.render();
   });
 
   return card;
