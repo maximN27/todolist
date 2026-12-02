@@ -76,8 +76,9 @@ class TodoApp {
   }
 
   toggleTodo(projectId, todoId) {
-    console.log(projectId);
-    console.log(todoId);
+    let project = this.projects.find((ele) => projectId === ele.projectId);
+    let todo = project.todos.find((ele) => ele.todoId === todoId);
+    todo.toggleDone();
   }
 
   render() {
@@ -147,6 +148,10 @@ function createTodoCard(todo) {
   card.className = "todoCard";
   card.dataset.todoId = todo.todoId;
 
+  if (todo.checklist) {
+    card.classList.add("done");
+  }
+
   card.innerHTML = `
     <div>
       <h3 class="todo-title"></h3>
@@ -165,7 +170,7 @@ function createTodoCard(todo) {
   card.querySelector(".todo-title").textContent = todo.title;
   card.querySelector(".todo-description").textContent = todo.description;
   card.querySelector(".todo-due-date").textContent = format(todo.dueDate, "dd-MM-yyyy");
-  card.querySelector(".done-btn").textContent = todo.checkList ? "Undo" : "Done";
+  card.querySelector(".done-btn").textContent = todo.checklist ? "Undo" : "Done";
 
   card.querySelector(".done-btn").addEventListener("click", (event) => {
     app.toggleTodo(todo.projectId, todo.todoId);

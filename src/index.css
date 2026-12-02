@@ -24,6 +24,14 @@ h1 {
     justify-content: space-between;
 }
 
+.todoCard.done .todo-title,
+.todoCard.done .todo-description,
+.todoCard.done h3,
+.todoCard.done p {
+    text-decoration: line-through;
+    color: rgb(170, 170, 170);
+}
+
 .buttons {
     display: flex;
     gap: 10px;
