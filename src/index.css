@@ -1,6 +1,12 @@
 body {
     margin: 0 auto;
-    width: 75%;
+    width: 50%;
+}
+
+.content {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: 20px;
 }
 
 h1 {
@@ -10,6 +16,7 @@ h1 {
 .projectTitle {
     display: flex;
     justify-content: space-between;
+    align-items: center;
 }
 
 .todoCard {
@@ -20,5 +27,21 @@ h1 {
 .buttons {
     display: flex;
     gap: 10px;
+    align-items: center;
+}
+
+.list-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#count {
+    padding: 20px;
+}
+
+.project-card {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
 }
