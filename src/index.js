@@ -2,12 +2,26 @@ import { format } from "date-fns";
 
 import { Project } from "./project.js";
 import { Todo } from "./todo.js";
+import { storageAvailable, saveData, retirieveData, checkStorage } from "./localStorage.js";
 import "./index.css";
 
 class TodoApp {
   constructor() {
-    this.projects = [new Project()];
-    this.projectsCount = 1;
+    this.projects = null;
+    this.projectsCount = null;
+    if (storageAvailable("localStorage")) {
+      if (checkStorage()) {
+        this.projects = this.loadLocalData(retirieveData());
+      }
+      else {
+        this.projects = [new Project()];
+      }
+    }
+    else {
+      this.projects = [new Project()];
+      this.projectsCount = 1;
+    }
+    this.projectsCount = this.projects.length;
     this.container = document.getElementById("projects");
     this.todoDialog = document.querySelector(".todo-dialog");
     this.projectDialog = document.querySelector(".project-dialog");
@@ -24,7 +38,7 @@ class TodoApp {
       const dueDate = document.getElementById("due-date").value;
       const priority = document.getElementById("priority").value;
 
-      app.addTodo(title, description, dueDate, priority, this.activeProjectId);
+      app.addTodo(null, title, description, dueDate, priority, this.activeProjectId);
       this.todoDialog.close();
       this.todoForm.reset();
       app.render();
@@ -38,7 +52,7 @@ class TodoApp {
       event.preventDefault();
 
       const title = document.getElementById("name").value;
-      app.createProject(new Project(title));
+      app.createProject(new Project(null, title, null, null));
       this.projectDialog.close();
       this.projectForm.reset();
       app.render();
@@ -65,9 +79,9 @@ class TodoApp {
     this.projects = this.projects.filter((ele) => this.activeProjectId != ele.projectId);
   }
 
-  addTodo(title, description, dueDate, priority, projectId) {
+  addTodo(todoId, title, description, dueDate, priority, projectId, createdDate, checklist) {
     let project = this.projects.find((ele) => { return ele.projectId === projectId });
-    project.addTodo(new Todo(title, description, dueDate, priority, projectId));
+    project.addTodo(new Todo(null, title, description, dueDate, priority, projectId, null, null));
   }
 
   deleteTodo(projectId, todoId) {
@@ -81,6 +95,54 @@ class TodoApp {
     todo.toggleDone();
   }
 
+  storeLocally() {
+    let dataObject = {};
+    let projects = [];
+    let todos = [];
+    
+    this.projects.forEach((ele) => {
+      projects.push({
+        name: ele.name,
+        projectId: ele.projectId,
+        createdDate: ele.createdDate,
+        todos: ele.todos.map((todo) => todo.todoId),
+      });
+
+      ele.todos.forEach((todo) => {
+        todos.push({
+          todoId: todo.todoId,
+          title: todo.title,
+          description: todo.description,
+          projectId: todo.projectId,
+          dueDate: todo.dueDate,
+          createdDate: todo.createdDate,
+          priority: todo.priority,
+          checklist: todo.checklist
+        });
+      });
+    });
+
+    dataObject["projects"] = projects;
+    dataObject["todos"] = todos;
+    saveData(dataObject);
+  }
+
+  loadLocalData({projects, todos}) {
+    let newProjects = [];
+    projects.forEach((project) => {
+      let projectTodos = [];
+      let objects = todos.filter((ele) => project.projectId === ele.projectId);
+      let newProject = new Project(project.projectId, project.name, project.createdDate, projectTodos);
+      objects.forEach((todo) => {
+        newProject.todos.push(new Todo(todo.todoId, todo.title, todo.description, todo.dueDate, todo.priority, todo.projectId, todo.createdDate, todo.checklist));
+      });
+      newProject.updateTodoCounts();
+      newProjects.push(newProject);
+    });
+
+    return newProjects;
+  }
+
   render() {
     this.container.innerHTML = "";
     this.projectsList.innerHTML = "";
@@ -90,6 +152,8 @@ class TodoApp {
     let activeProject = this.projects.find((ele) => this.activeProjectId === ele.projectId);
     document.getElementById("projectTitle").textContent = activeProject.name;
     this.container.appendChild(createProjectUI(activeProject));
+    this.storeLocally();
+    console.log(this.projects);
   }
 }
 
@@ -99,7 +163,7 @@ function createSideProjectList(project) {
   projectCard.dataset.id = project.projectId;
   projectCard.innerHTML = `
     <h4 id="project-name"></h4>
-     <p id="projects-count"></p>
+    <p id="projects-count"></p>
   `;
 
   projectCard.querySelector("#project-name").textContent = project.name;

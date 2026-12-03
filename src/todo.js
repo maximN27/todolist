@@ -1,13 +1,15 @@
+import { format } from "date-fns";
+
 class Todo {
-    constructor(title, description, dueDate, priority, projectId) {
-        this.todoId = crypto.randomUUID();
+    constructor(todoId, title, description, dueDate, priority, projectId, createdDate, checklist) {
+        this.todoId = todoId ?? crypto.randomUUID();
         this.title = title;
         this.description = description;
         this.projectId = projectId;
         this.dueDate = new Date(dueDate);
-        this.createdDate = new Date(Date.now());
+        this.createdDate = createdDate ?? format(new Date(Date.now()), "dd-MM-yyyy");
         this.priority = priority;
-        this.checklist = false;
+        this.checklist = checklist ?? false;
     }
 
     toggleDone() {
